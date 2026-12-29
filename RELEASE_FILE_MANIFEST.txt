@@ -1,0 +1,15 @@
+FSS Tally Connector v1.0.0 Release File Manifest (Platform API URL Fix)
+==========================================================================
+Desktop Executable:
+  Path: src\Desktop\FSS.Connector.Desktop\bin\Release\net10.0-windows\win-x64\publish\FSS.Connector.Desktop.exe
+  Size: 162304 bytes
+  SHA256: EB5E99E10AC6F29C8FAEE6AE4DCC13B90D1F2492C03F7349906F590C91376FFE
+
+Inno Setup Installer (self-contained win-x64 + .NET 10 Desktop Runtime):
+  Path: installer\output\FSS-Tally-Connector-Setup.exe
+  Size: 46662595 bytes
+  SHA256: B68B9E4327006750FAB0EC515D410BF35D97A8701BD29BFF2492362A313BCFAE
+
+Customer API OpenAPI Spec: docs\customer-api-openapi.yaml
+Cloud API Dockerfile: src\Cloud\FSS.Connector.API\Dockerfile
+Cloud API Compose: src\Cloud\FSS.Connector.API\docker-compose.yml

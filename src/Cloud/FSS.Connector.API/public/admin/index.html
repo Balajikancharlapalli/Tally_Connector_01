@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FSS Tally Connector – Admin Portal</title>
+  <link rel="icon" href="/admin/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/admin/admin.css" />
+  <script src="/admin/admin.js" defer></script>
+</head>
+<body>
+  <!-- Standalone Administrator Login Page (Shown when unauthenticated) -->
+  <div id="loginGate" style="position:fixed;inset:0;background:#0f3d3e;display:flex;align-items:center;justify-content:center;padding:20px;z-index:100;">
+    <div class="card" style="width:100%;max-width:420px;padding:32px;margin:0;box-shadow:0 20px 40px rgba(0,0,0,0.25);">
+      <div style="font-size:20px;font-weight:700;color:#0f3d3e;margin-bottom:4px;">FSS Tally Connector</div>
+      <div style="font-size:12px;color:#64748b;margin-bottom:20px;">Administrator Sign In</div>
+      <label for="email" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Administrator Email</label>
+      <input id="email" type="email" placeholder="Enter administrator email" style="width:100%;margin:0 0 12px 0;" />
+      <label for="password" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Password</label>
+      <div style="display:flex;gap:6px;margin-bottom:14px;">
+        <input id="password" type="password" placeholder="Enter password" style="flex:1;margin:0;" />
+        <button id="btnTogglePassword" type="button" class="secondary" style="margin:0;">Show</button>
+      </div>
+      <button id="btnLogin" style="width:100%;margin:0;padding:10px;">Sign In</button>
+      <div id="loginStatus" style="font-size:12px;color:#dc2626;margin-top:10px;min-height:16px;"></div>
+    </div>
+  </div>
+
+  <aside class="sidebar" id="adminSidebar" style="display:none;">
+    <div class="brand-title">FSS Tally Connector</div>
+    <div class="brand-sub">Admin Portal v1.0.0-PROD</div>
+    <ul class="nav-list" id="adminNav">
+      <li class="nav-item active" data-section="dashboard">Dashboard</li>
+      <li class="nav-item" data-section="customers">Customers</li>
+      <li class="nav-item" data-section="licences">Licences &amp; Product Access</li>
+      <li class="nav-item" data-section="activations">Activations</li>
+      <li class="nav-item" data-section="sessions">Active Sessions</li>
+      <li class="nav-item" data-section="audit">Audit Logs</li>
+      <li class="nav-item" data-section="settings">Settings</li>
+    </ul>
+    <div class="sidebar-footer">
+      <div>Status: <span id="authState" class="badge badge-grey">Signed Out</span></div>
+    </div>
+  </aside>
+
+  <div class="main-wrap" id="adminMainWrap" style="display:none;">
+    <header class="topbar">
+      <h1 id="pageHeading">Dashboard</h1>
+      <div>
+        <button id="btnLogout" class="danger">Sign Out</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+
+      <!-- 1. Dashboard Section -->
+      <section class="section-panel active" id="section-dashboard">
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label">Total Customers</div><div class="kpi-val" id="kpiTotalCustomers">-</div></div>
+          <div class="kpi-card"><div class="kpi-label">Pending Approvals</div><div class="kpi-val" id="kpiPendingApprovals">-</div></div>
+          <div class="kpi-card"><div class="kpi-label">Active Licences</div><div class="kpi-val" id="kpiActiveLicences">-</div></div>
+          <div class="kpi-card"><div class="kpi-label">Active Desktop Sessions</div><div class="kpi-val" id="kpiDesktopSessions">-</div></div>
+          <div class="kpi-card"><div class="kpi-label">Active Mobile Sessions</div><div class="kpi-val" id="kpiMobileSessions">-</div></div>
+          <div class="kpi-card"><div class="kpi-label">Suspended Customers</div><div class="kpi-val" id="kpiSuspended">-</div></div>
+        </div>
+        <div class="card">
+          <h3>Customer and Connector Statuses</h3>
+          <button id="btnOverview">Refresh Overview</button>
+        </div>
+      </section>
+
+      <!-- 2. Customers Section -->
+      <section class="section-panel" id="section-customers">
+        <div class="card">
+          <h3>Customer Management</h3>
+          <input id="searchQ" placeholder="Search ID, email, serial, or company" />
+          <button id="btnLoadCustomers">Load Customers</button>
+        </div>
+      </section>
+
+      <!-- 3. Licences & Product Access Section -->
+      <section class="section-panel" id="section-licences">
+        <div class="card">
+          <h3>Customer, Licence &amp; Product Access Controls</h3>
+          <input id="custId" placeholder="Customer ID (e.g. 1001)" value="1001" />
+          <div>
+            <button id="btnApprove">Approve</button>
+            <button id="btnReactivate">Reactivate</button>
+            <button id="btnSuspend" class="danger">Suspend</button>
+            <button id="btnIssueLicence">Issue Licence</button>
+            <button id="btnRevokeLicence" class="danger">Revoke Licence</button>
+            <button id="btnDesktopOnly" class="secondary">Desktop Only</button>
+            <button id="btnMobileOnly" class="secondary">Mobile Only</button>
+            <button id="btnBothAccess" class="secondary">Enable Desktop + Mobile</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Activations Section -->
+      <section class="section-panel" id="section-activations">
+        <div class="card">
+          <h3>Activations</h3>
+          <button id="btnLoadActivations">Load Activations</button>
+        </div>
+      </section>
+
+      <!-- 5. Active Sessions Section -->
+      <section class="section-panel" id="section-sessions">
+        <div class="card">
+          <h3>Active Sessions</h3>
+          <button id="btnLoadSessions">Load Active Sessions</button>
+          <button id="btnRevokeDesktop" class="danger">Revoke Desktop Session</button>
+          <button id="btnRevokeMobile" class="danger">Revoke Mobile Session</button>
+        </div>
+      </section>
+
+      <!-- 6. Audit Logs Section -->
+      <section class="section-panel" id="section-audit">
+        <div class="card">
+          <h3>Audit Logs</h3>
+          <button id="btnAuditLogs">Load Audit Logs</button>
+        </div>
+      </section>
+
+      <!-- 7. Settings Section -->
+      <section class="section-panel" id="section-settings">
+        <div class="card">
+          <h3>Portal Settings</h3>
+          <p>FSS Tally Connector Admin Portal v1.0.0-PROD. All administrative actions are authenticated and audited server-side.</p>
+        </div>
+      </section>
+
+      <div class="card">
+        <h3>Response / Audit Output</h3>
+        <pre id="output">Ready.</pre>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

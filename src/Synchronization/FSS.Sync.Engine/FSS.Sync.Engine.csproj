@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Core\FSS.Connector.Core\FSS.Connector.Core.csproj" />
+    <ProjectReference Include="..\..\Infrastructure\API\FSS.Infrastructure.API.csproj" />
+    <ProjectReference Include="..\..\Infrastructure\Security\FSS.Infrastructure.Security.csproj" />
+    <ProjectReference Include="..\..\Tally\FSS.Tally.Discovery\FSS.Tally.Discovery.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,183 @@
+openapi: 3.0.3
+info:
+  title: FSS Tally Connector — Customer Data API
+  version: 1.0.0
+  description: >
+    Versioned v1 REST API contract that customer-owned backends must implement
+    to exchange TallyPrime / Tally ERP 9 accounting data directly with the
+    FSS Tally Connector Desktop & Windows Service.
+servers:
+  - url: https://{customerHost}/v1
+    variables:
+      customerHost:
+        default: api.customer.example.com
+security:
+  - BearerAuth: []
+  - ApiKeyHeader: []
+  - BasicAuth: []
+paths:
+  /health:
+    get:
+      summary: Health & API contract capability check
+      responses:
+        "200":
+          description: Healthy customer API
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    example: healthy
+                  version:
+                    type: string
+                    example: "1.0.0"
+                  capabilities:
+                    type: array
+                    items:
+                      type: string
+  /sync/push/masters:
+    post:
+      summary: Upload Tally masters (groups, ledgers, stock items, units, godowns, cost centres)
+      parameters:
+        - $ref: "#/components/parameters/TenantIdHeader"
+        - $ref: "#/components/parameters/CompanyIdHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [companyName]
+              properties:
+                companyGuid: { type: string }
+                companyName: { type: string }
+                bundle: { type: object }
+      responses:
+        "200":
+          description: Masters persisted
+        "401":
+          description: Unauthorized
+  /sync/push/vouchers:
+    post:
+      summary: Upload Tally vouchers and inventory entries
+      parameters:
+        - $ref: "#/components/parameters/TenantIdHeader"
+        - $ref: "#/components/parameters/CompanyIdHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [companyName, vouchers]
+              properties:
+                companyGuid: { type: string }
+                companyName: { type: string }
+                vouchers:
+                  type: array
+                  items: { type: object }
+      responses:
+        "200":
+          description: Vouchers persisted
+  /sync/push/reports:
+    post:
+      summary: Upload Tally reports
+      parameters:
+        - $ref: "#/components/parameters/TenantIdHeader"
+        - $ref: "#/components/parameters/CompanyIdHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Report persisted
+  /sync/pull/masters:
+    get:
+      summary: Download pending masters to import into Tally
+      parameters:
+        - $ref: "#/components/parameters/TenantIdHeader"
+        - $ref: "#/components/parameters/CompanyIdHeader"
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50 }
+      responses:
+        "200":
+          description: Pending masters
+  /sync/pull/vouchers:
+    get:
+      summary: Download pending vouchers to import into Tally
+      parameters:
+        - $ref: "#/components/parameters/TenantIdHeader"
+        - $ref: "#/components/parameters/CompanyIdHeader"
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50 }
+      responses:
+        "200":
+          description: Pending vouchers
+  /sync/status:
+    get:
+      summary: Synchronization status
+      responses:
+        "200":
+          description: Current sync status
+  /sync/acknowledge:
+    post:
+      summary: Acknowledge imported records
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                integrationIds:
+                  type: array
+                  items: { type: string }
+                status:
+                  type: string
+                  enum: [EXPORTED, FAILED]
+      responses:
+        "200":
+          description: Acknowledged
+  /sync/failures:
+    post:
+      summary: Report synchronization failures
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Failure recorded
+components:
+  parameters:
+    TenantIdHeader:
+      name: X-Tenant-Id
+      in: header
+      required: false
+      schema: { type: string }
+    CompanyIdHeader:
+      name: X-Company-Id
+      in: header
+      required: false
+      schema: { type: string }
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+    ApiKeyHeader:
+      type: apiKey
+      in: header
+      name: X-API-Key
+    BasicAuth:
+      type: http
+      scheme: basic

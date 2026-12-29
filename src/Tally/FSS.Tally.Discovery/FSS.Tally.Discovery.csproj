@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Core\FSS.Connector.Core\FSS.Connector.Core.csproj" />
+    <ProjectReference Include="..\FSS.Tally.Prime\FSS.Tally.Prime.csproj" />
+    <ProjectReference Include="..\FSS.Tally.ERP9\FSS.Tally.ERP9.csproj" />
+  </ItemGroup>
+</Project>

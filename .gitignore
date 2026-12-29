@@ -1,0 +1,10 @@
+﻿bin/
+obj/
+.vs/
+*.user
+installer/output/
+node_modules/
+.env
+*.bak.*
+TestResults/
+*.dmp

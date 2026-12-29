@@ -1,0 +1,17 @@
+{
+  "name": "fss-customer-data-api",
+  "version": "1.0.0",
+  "description": "Standalone Customer-Owned Data API for FSS Tally Connector",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/customerDataApi.test.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "helmet": "^8.0.0",
+    "mysql2": "^3.11.3"
+  }
+}

@@ -1,0 +1,45 @@
+services:
+  fss-tally-mysql:
+    image: mysql:8.4
+    container_name: fss-tally-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME:-fss_connector_platform}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - fss-tally-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - fss-tally-net
+
+  fss-tally-api:
+    build:
+      context: ../../..
+      dockerfile: src/Cloud/FSS.Connector.API/Dockerfile
+    container_name: fss-tally-api
+    restart: unless-stopped
+    depends_on:
+      fss-tally-mysql:
+        condition: service_healthy
+    env_file:
+      - .env
+    volumes:
+      - ./logs:/app/logs
+    networks:
+      - fss-tally-net
+      - cloudflared_default
+
+volumes:
+  fss-tally-mysql-data:
+
+networks:
+  fss-tally-net:
+    driver: bridge
+  cloudflared_default:
+    external: true

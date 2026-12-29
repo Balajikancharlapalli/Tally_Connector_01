@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MySqlConnector" Version="2.6.2" />
+    <ProjectReference Include="..\..\Core\FSS.Connector.Core\FSS.Connector.Core.csproj" />
+  </ItemGroup>
+</Project>

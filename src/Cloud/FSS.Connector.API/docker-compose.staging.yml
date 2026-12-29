@@ -1,0 +1,45 @@
+services:
+  fss-tally-mysql-staging:
+    image: mysql:8.4
+    container_name: fss-tally-mysql-staging
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME:-fss_connector_platform_staging}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - fss-tally-mysql-staging-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - fss-tally-staging-net
+
+  fss-tally-api-staging:
+    build:
+      context: ../../..
+      dockerfile: src/Cloud/FSS.Connector.API/Dockerfile
+    container_name: fss-tally-api-staging
+    restart: unless-stopped
+    depends_on:
+      fss-tally-mysql-staging:
+        condition: service_healthy
+    env_file:
+      - ../../../.env.staging
+    volumes:
+      - ../../../logs-staging:/app/logs
+    networks:
+      - fss-tally-staging-net
+      - cloudflared_default
+
+volumes:
+  fss-tally-mysql-staging-data:
+
+networks:
+  fss-tally-staging-net:
+    driver: bridge
+  cloudflared_default:
+    external: true
